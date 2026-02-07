@@ -1,0 +1,63 @@
+<div class="card">
+  <h2>Doctor Consultation</h2>
+  
+  <div *ngIf="appointments.length === 0" style="padding: 10px; background: #fff3cd; border: 1px solid #ffc107; margin-bottom: 15px;">
+    <strong>No scheduled appointments available.</strong> Please book an appointment first.
+  </div>
+  
+  <form (ngSubmit)="saveConsultation()">
+    <div class="form-group">
+      <label>Select Appointment ({{appointments.length}} available)</label>
+      <select [(ngModel)]="selectedAppointmentId" name="appointmentId" required>
+        <option [value]="0" disabled>Select Appointment</option>
+        <option *ngFor="let a of appointments" [value]="a.id">
+          ID: {{a.id}} - {{a.patient?.name || 'Unknown Patient'}} - {{a.appointmentTime | date:'short'}} - Dr. {{a.doctorName}}
+        </option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Blood Pressure</label>
+      <input [(ngModel)]="bloodPressure" name="bp" placeholder="e.g., 120/80" required>
+    </div>
+    <div class="form-group">
+      <label>Temperature (°F)</label>
+      <input [(ngModel)]="temperature" name="temp" placeholder="e.g., 98.6" required>
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <textarea [(ngModel)]="notes" name="notes" rows="4"></textarea>
+    </div>
+    <button type="submit" [disabled]="appointments.length === 0">Save & Complete</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Patient Consultation History</h2>
+  <div class="form-group">
+    <label>Select Patient</label>
+    <select [(ngModel)]="selectedPatientId" (change)="viewPatientHistory()">
+      <option [value]="null">Select Patient</option>
+      <option *ngFor="let p of patients" [value]="p.id">{{p.name}}</option>
+    </select>
+  </div>
+  <table *ngIf="consultations.length > 0">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Doctor</th>
+        <th>BP</th>
+        <th>Temp</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of consultations">
+        <td>{{c.appointment?.appointmentTime | date:'short'}}</td>
+        <td>{{c.appointment?.doctorName}}</td>
+        <td>{{c.bloodPressure}}</td>
+        <td>{{c.temperature}}</td>
+        <td>{{c.notes}}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
